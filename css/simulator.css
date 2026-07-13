@@ -1,0 +1,495 @@
+/* Navigation Menu and page backgrounds */
+body{
+    margin: 0;
+    background: radial-gradient(circle at top left, rgba(133, 71, 158, 0.28), transparent 24%),
+                radial-gradient(circle at 80% 10%, rgba(167, 139, 250, 0.22), transparent 18%),
+                radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.20), transparent 20%),
+                linear-gradient(145deg, #12042f 0%, #2a0b58 45%, #430f7e 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+    color: #f8f8ff;
+}
+
+/* LRU page uses the same purple nebula background */
+body.lru-page{
+    margin: 0;
+    background: radial-gradient(circle at top left, rgba(196, 73, 245, 0.28), transparent 24%),
+                radial-gradient(circle at 80% 10%, rgba(167, 139, 250, 0.22), transparent 18%),
+                radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.20), transparent 20%),
+                linear-gradient(145deg, #12042f 0%, #2a0b58 45%, #430f7e 100%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+    color: #f8f8ff;
+}
+
+/* Top navigation button styling */
+.home-link{
+    align-self: flex-start;
+    margin-bottom: 18px;
+}
+.home-link a{
+    display: inline-block;
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    background-color: #4e145e;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+.home-link a:hover{
+    background-color: #8b207dda;
+    color: white;
+    cursor: pointer;
+}
+
+/* Main page design wrapper */
+#design{
+    display: flex;
+    flex-direction: column;
+    width: min(98%, 1500px);
+    padding: 60px 28px;
+    align-items: center;
+    justify-content: center;
+    margin: 50px auto 0;
+    color: black;
+    background:
+      linear-gradient(135deg, rgba(3, 15, 30, 0.25), rgba(3, 15, 30, 0.15)),
+      url("../img/gif1.gif") center/cover no-repeat fixed;
+    transition: all 1s;
+    border-radius: 24px;
+    box-shadow: 0 16px 45px rgba(0,0,0,0.12);
+}
+#design:hover{
+    box-shadow: 0 20px 55px rgba(0,0,0,0.18);
+}
+
+/* Page heading styling */
+.heading h1{
+    font-size: 5rem;
+    font-family: 'Baloo Bhai 2', cursive;
+    margin-bottom: 16px;
+    color:#e7eaec
+}
+.simulator-title{
+    margin: 0;
+    font-size: 2.5rem;
+    letter-spacing: 0.8px;
+    color: #e2e5eb;
+}
+.simulator-description{
+    max-width: 780px;
+    margin: 14px auto 28px;
+    color: rgb(238, 234, 234);
+    font-size: 1rem;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* Simulator content card wrapper */
+.simulator-card{
+    width: 100%;
+    max-width: 1280px;
+    padding: 24px;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: 8px solid rgba(161, 6, 227, 0.5);
+    
+}
+.simulator-inputs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    padding: 20px;
+    border: none;
+    border-radius: 18px;
+}
+.simulator-inputs .form-group{
+    width: min(320px, 100%);
+}
+
+/* Input field styling inside the simulator controls panel */
+.simulator-inputs .form-control{
+    border-radius: 14px;
+    border: none;
+    padding: 14px 16px;
+    font-size: 1rem;
+}
+.simulator-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    width: 100%;
+}
+/* Styling for simulator action buttons */
+.simulator-actions .btn{
+    min-width: 140px;
+    padding: 12px 20px;
+    background-color: #4e145e;
+    border-radius: 12px;
+    font-size: 1rem;
+    color:#f8f6f8
+}
+.simulator-actions .btn:hover{
+    background-color: #8b207dda;
+    color: white;
+    cursor: pointer;
+}
+
+
+/* Container for the results output area */
+.simulator-results{
+    width: 100%;
+    margin-top: 8px;
+    text-align: center;
+    padding: 16px;
+    background: rgba(166, 102, 172, 0.7);
+    border: none;
+    border-radius: 18px;
+}
+.simulator-results:empty{
+    display: none;
+}
+.results-layout{
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+/* Main panel for the large results table */
+.results-main-panel{
+    flex: 1 1 760px;
+    min-width: min(700px, 100%);
+}
+
+/* Summary panel containing the ratio/fault/hit table */
+.results-summary-panel{
+    flex: 0 0 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding-top: 8px;
+}
+.results-summary-panel table{
+    width: 100%;
+    max-width: 210px;
+    margin-top: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: transparent;
+}
+.results-summary-panel tr{
+    display: table-row;
+    margin-bottom: 0;
+}
+.results-summary-panel td{
+    display: table-cell;
+    padding: 6px 8px;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    border: none;
+    text-align: center;
+    font-weight: 700;
+    color: #000;
+}
+.results-summary-panel tr:last-child td{
+    border-bottom: none;
+}
+.results-summary-panel td:first-child{
+    font-weight: 700;
+    text-shadow: 0 0 6px rgba(255, 140, 0, 0.9), 0 0 12px rgba(255, 193, 7, 0.7);
+}
+.results-summary-panel td:last-child{
+    text-shadow: 0 0 6px rgba(255, 140, 0, 0.9), 0 0 12px rgba(255, 193, 7, 0.7);
+}
+
+/* Container for the navigation shortcut button */
+.shortcut-panel{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+.shortcut-button{
+    padding: 10px 16px;
+    border-radius: 14px;
+    border: none;
+    background: #4e145e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.shortcut-button:hover{
+    background: #8b207dda;
+    transform: translateY(-1px);
+}
+
+/* Label cell appearance in side-by-side tables */
+.row-label{
+    background: #f2f7f1;
+    color: #1a4727;
+    font-weight: 700;
+    padding: 10px 12px;
+    white-space: nowrap;
+}
+
+/* Small feedback message area */
+.simulator-feedback{
+    margin-top: 12px;
+    color: #333;
+    font-weight: 600;
+}
+
+/* Table layout for results and replacement tables */
+.simulator-results table,
+.solution-table,
+.replaced-table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 16px;
+    table-layout: fixed;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Base table cell styling */
+.simulator-results th,
+.simulator-results td,
+.solution-table th,
+.solution-table td,
+.replaced-table th,
+.replaced-table td {
+    padding: 16px 18px;
+    text-align: center;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
+    background: transparent;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #000;
+}
+
+/* Header row styling for results and solution tables */
+.simulator-results th,
+.solution-table th {
+    background: transparent;
+    color: #0f3f60;
+    font-weight: 700;
+}
+
+/* Highlight replacement row entries in the solution table */
+.solution-table td.replacement-highlight {
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+}
+
+/* Replacement value inline styles */
+.replacement-number {
+    display: inline-block;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    text-shadow: none;
+    box-shadow: none;
+}
+
+/* Yellow highlight for replacement values in the solution table */
+.solution-table .replacement-number {
+    color: #f59e0b;
+    text-shadow: 0 0 6px rgba(254, 220, 3, 0.941);
+}
+
+/* Hit/fault marker wrappers in replaced table */
+.replaced-table td.replacement-fault,
+.replaced-table td.replacement-hit {
+    font-weight: 700;
+    background: transparent;
+    color: inherit;
+    text-shadow: none;
+}
+
+/* Fault values show red */
+.replaced-table td.replacement-fault .replacement-number {
+    color: #dc2626;
+    text-shadow: 0 0 8px rgba(220, 38, 38, 0.75);
+}
+
+/* Hit values show green */
+.replaced-table td.replacement-hit .replacement-number {
+    color: #16a34a;
+    text-shadow: 0 0 8px rgba(22, 163, 74, 0.7);
+}
+
+/* Ensure replacement numbers are styled consistently */
+.replaced-table .replacement-number {
+    display: inline-block;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    text-shadow: none;
+    box-shadow: none;
+}
+
+/* Alternate row background for readability */
+.simulator-results tr:nth-child(even) td,
+.solution-table tr:nth-child(even) td {
+    background: transparent;
+}
+
+/* Frames label styling */
+.row-label {
+    width: 140px;
+    background: transparent;
+    color: #0f3f60;
+    font-weight: 700;
+    border-right: none;
+    white-space: normal;
+}
+
+/* Full page wrapper defaults */
+.final{
+    width: 100%;
+    min-height: 100vh;
+    padding-bottom: 70px;
+    background: transparent;
+}
+
+/* Reference strip style for page references */
+.reference-strip{
+    margin-top: 12px;
+    text-align: center;
+}
+.ref-box{
+    display: inline-block;
+    min-width: 36px;
+    height: 36px;
+    line-height: 36px;
+    margin: 4px 6px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: none;
+    color: #0f3f60;
+    font-weight: 700;
+}
+
+/* Style and hover behavior for reference number chips */
+.ref-box{
+    padding: 0 10px;
+    background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.ref-box:hover{
+    transform: translateY(-8px) rotateX(6deg) scale(1.03);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.35), 0 8px 18px rgba(0,0,0,0.22);
+    background: linear-gradient(180deg, #ffffff 0%, #e8e8e8 100%);
+    cursor: pointer;
+}
+
+@media (hover: none){
+    .ref-box:hover{ transform: none; box-shadow: 0 4px 8px rgba(0,0,0,0.06); }
+}
+
+/* Selected reference chip styling when clicked */
+.ref-box.selected{
+    background: #ffd54f;
+    color: #1b1b1b;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.16);
+    transform: translateY(-2px);
+}
+
+/* 3D hover effect for tables */
+.solution-table td,
+.solution-table th,
+.replaced-table td,
+.replaced-table th,
+.summary-table td,
+.summary-table th,
+.simulator-results table td,
+.simulator-results table th{
+    position: relative;
+    background-clip: padding-box;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.solution-table td:hover,
+.solution-table th:hover,
+.replaced-table td:hover,
+.replaced-table th:hover,
+.summary-table td:hover,
+.summary-table th:hover,
+.simulator-results table td:hover,
+.simulator-results table th:hover{
+    transform: translateY(-8px) rotateX(6deg) scale(1.03);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.35), 0 8px 18px rgba(0,0,0,0.22);
+    z-index: 60;
+}
+
+@media (max-width: 720px), (hover: none){
+    .solution-table td,
+    .solution-table th,
+    .replaced-table td,
+    .replaced-table th,
+    .summary-table td,
+    .summary-table th,
+    .simulator-results table td,
+    .simulator-results table th{
+        transform: none !important;
+        box-shadow: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ref-box:hover,
+    .solution-table td:hover,
+    .solution-table th:hover,
+    .replaced-table td:hover,
+    .replaced-table th:hover,
+    .summary-table td:hover,
+    .summary-table th:hover,
+    .simulator-results table td:hover,
+    .simulator-results table th:hover {
+        transform: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+    }
+}
+
+/* Keep replaced table cells hoverable, but preserve replacement text coloring */
+.replaced-table td:hover,
+.replaced-table th:hover {
+    cursor: pointer;
+}
+
+/* Prevent the replacement-number contents from altering on hover */
+.replaced-table td:hover .replacement-number,
+.replaced-table th:hover .replacement-number,
+.replaced-table .replacement-number:hover{
+    color: inherit !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}

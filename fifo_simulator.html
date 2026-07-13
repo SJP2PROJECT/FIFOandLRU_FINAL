@@ -1,0 +1,408 @@
+ <!DOCTYPE html>
+<html>
+
+<head>
+	<title>First-In First-Out</title>
+	<meta charset="utf-8">
+	<link rel="stylesheet" href="./css/simulator.css">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css">
+	<link href="./css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=PT+Sans" rel="stylesheet">
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+	<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@700&family=PT+Sans&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+	<div class="final">
+
+		<div class="simulator-area container-fluid" id="design">
+			<div class="home-link">
+				<a href="index.html">GO BACK TO HOME</a>
+			</div>
+			<div class="heading">
+				<h1>SIMULATOR</h1>
+			</div>
+			<h1 class="simulator-title">
+				First In First Out (FIFO)
+			</h1>
+			<p class="simulator-description">Use the FIFO simulator to see how page replacement works with a fixed number of frames. Enter page references separated by commas or spaces. Examples: Page reference 1,2,3 or (A,B,C,D) or (E F G H).</p>
+            <p class="simulator-description">The FIFO method keeps the oldest page in memory and replaces it first when a page fault occurs.</p>
+			<div class="simulator-card">
+				<form>
+					<div class="simulator-inputs">
+						<div class="form-group">
+							<input type="number" id="frames" class="form-control" placeholder="Number of frames">
+						</div>
+						<div class="form-group">
+							<input type="text" id="rs" class="form-control" placeholder="Page ref 1,2,3 or (A,B,C,D) or (E F G H)">
+						</div>
+						<div class="simulator-actions">
+							<input type="button" id="calcbtn" class="btn btn-primary" onclick="fifo()" value="Simulate">
+							<input type="button" class="btn btn-secondary" onclick="resetSimulator()" id="resetbtn" value="Reset" style="display:none;">
+						</div>
+					</div>
+					<div id="reference-strip" class="reference-strip"></div>
+					<div id="div" class="table-hover simulator-results"></div>
+				</form>
+			</div>
+		</div>
+		<div id="bottom"></div>
+	</div>
+	</body>
+	<script>
+		// Global state variables used by the FIFO simulator
+		var count = 0;
+		var pages = [];
+		var pf;
+		var ph;
+		var f;
+		var rs;
+		var txt;
+		var replacementTrace = [];
+	
+		// Parse the user-entered reference string into a clean token list
+		// Accepts commas or spaces and rejects invalid characters
+		function parseReferenceString(raw) {
+		var tokens = raw.split(/[\s,]+/).filter(function (item) {
+			return item.trim() !== "";
+		});
+		if (tokens.length === 0) {
+			return null;
+		}
+		for (var i = 0; i < tokens.length; i++) {
+			var token = tokens[i].trim();
+			if (!/^[A-Za-z0-9]+$/.test(token)) {
+				return null;
+			}
+		}
+		return tokens;
+	}
+
+		// Main FIFO simulation entry point triggered by the Simulate button
+		function fifo() {
+		f = Number(document.getElementById("frames").value);
+		var rawRs = document.getElementById("rs").value;
+		var parsedRs = parseReferenceString(rawRs);
+		// Validate input values before running the simulator
+		if (!Number.isFinite(f) || f <= 0) {
+			alert("Invalid input! Number of frames must be greater than zero.");
+			return;
+		} else if (!parsedRs || parsedRs.length === 0) {
+			alert("Enter page references separated by commas or spaces, using numbers or letters.");
+			return;
+		}
+		rs = parsedRs;
+		var x = document.getElementById("resetbtn").style.display = "block";
+			console.log(f);
+			console.log(rs);
+			var prev;
+			// Initialize page tables and simulation counters
+			replacementTrace = [];
+			var replacementFrameLocation = [];
+			pf = 0;
+			ph = 0;
+			var k = 0;
+			var i, row = Number(f) + 1,
+				j, col = rs.length;
+	
+			// Build the 2D frame table with an extra row for statuses
+			pages = new Array(row);
+			for (i = 0; i < row; i++)
+				pages[i] = new Array(col);
+
+			for (i = 0; i < row - 1; i++) {
+				for (j = 0; j < col; j++)
+					pages[i][j] = "--";
+			}
+	
+			// Process each page request in the sequence
+			for (j = 0; j < col; j++) {
+				var smallest = -1;
+				var flag = false;
+				if (j > 0) {
+					for (i = 0; i < row - 1; i++)
+						pages[i][j] = pages[i][j - 1];
+				}
+				for (i = 0; i < row - 1; i++) {
+					if (rs[k] == pages[i][j])
+						flag = true;
+				}
+				if (flag == false) {
+					var victim = "";
+					for (i = 0; i < row - 1; i++) {
+						if (pages[i][j] == "--") {
+							smallest = i;
+							break;
+						}
+					}
+					if (smallest != -1) {
+						pages[smallest][j] = rs[k];
+						prev = (smallest + 1) % (row - 1);
+					} else {
+						victim = pages[prev][j];
+						pages[prev][j] = rs[k];
+						replacementFrameLocation[j] = prev;
+						prev = (prev + 1) % (row - 1);
+					}
+					replacementTrace[j] = victim;
+					pages[row - 1][j] = "PF";
+					k++;
+					pf++;
+					console.log("pf=", pf);
+				} else {
+					replacementTrace[j] = "";
+					ph++;
+					k++;
+					console.log("ph=", ph);
+					pages[row - 1][j] = "PH";
+				}
+			}
+			txt = " ";
+			var real;
+			var m = 0;
+			var $table = $("<table border='2'></table>");
+			$table.addClass('table solution-table');
+			$tbody = $("<tbody></tbody>");
+			for (i = 0; i < row - 1; i++) {
+
+				var line = $("<tr></tr>");
+				line.append($("<td class='row-label'></td>").text("Frame" + (i + 1)));
+				for (j = 0; j < col; j++) {
+					var cellValue = pages[i][j];
+					if (!cellValue || cellValue === "--") cellValue = "";
+					var $cell = $("<td></td>");
+					if (replacementFrameLocation[j] === i && cellValue !== "") {
+						$cell.html("<span class='replacement-number'>" + cellValue + "</span>");
+					} else {
+						$cell.text(cellValue);
+					}
+					line.append($cell);
+				}
+				$tbody.append(line);
+			}
+			// Show the page reference strip above the result table
+			$("#reference-strip").empty();
+			for (j = 0; j < col; j++) {
+				$("#reference-strip").append($("<span class='ref-box'></span>").text(rs[j]));
+			}
+
+			// Build the page results layout and insert the computed table
+			var $resultsLayout = $("<div class='results-layout'></div>");
+			var $mainTablePanel = $("<div class='results-main-panel'></div>");
+			$("#div").empty().append($resultsLayout);
+			$table.append($tbody);
+			$mainTablePanel.append($table);
+			$resultsLayout.append($mainTablePanel);
+
+			var $statusTable = $("<table border='2'></table>");
+			$statusTable.addClass('table solution-table');
+			var $statusBody = $("<tbody></tbody>");
+			var $statusRow = $("<tr></tr>");
+			$statusRow.append($("<td class='row-label'></td>").text("Status"));
+			for (j = 0; j < col; j++) {
+				var statusValue = pages[row - 1][j];
+				if (statusValue === "PF") statusValue = "F";
+				else if (statusValue === "PH") statusValue = "H";
+				else statusValue = "";
+				var statusCell = $("<td></td>").text(statusValue);
+				if (statusValue === "F") {
+					statusCell.css({
+						'color': 'red',
+						'font-weight': 'bold',
+						'text-shadow': '0 0 6px red'
+					});
+				} else if (statusValue === "H") {
+					statusCell.css({
+						'color': 'green',
+						'font-weight': 'bold',
+						'text-shadow': '0 0 6px green'
+					});
+				}
+				$statusRow.append(statusCell);
+			}
+			$statusBody.append($statusRow);
+			$statusTable.append($statusBody);
+			$statusTable.appendTo($mainTablePanel);
+
+			var solutionPages = [];
+			var solutionReplacementTrace = [];
+			var solutionReplacementType = []; // 'hit' | 'fault' | ''
+			for (i = 0; i < row - 1; i++) {
+				solutionPages[i] = new Array(col);
+				for (j = 0; j < col; j++)
+					solutionPages[i][j] = "--";
+			}
+
+			var solutionIndex = 0;
+			for (j = 0; j < col; j++) {
+				var currentFrames = [];
+				if (j > 0) {
+					for (i = 0; i < row - 1; i++) {
+						if (solutionPages[i][j - 1] !== "--" && solutionPages[i][j - 1] !== "") {
+							currentFrames.push(solutionPages[i][j - 1]);
+						}
+					}
+				}
+
+				var incoming = rs[solutionIndex];
+				var hit = currentFrames.indexOf(incoming) !== -1;
+				var nextFrames = [];
+				if (hit) {
+					solutionReplacementTrace[j] = incoming; // show hit value
+					solutionReplacementType[j] = 'hit';
+					nextFrames = currentFrames.slice(0);
+				} else {
+					var removed = "";
+					if (currentFrames.length >= Number(f)) {
+						removed = currentFrames[currentFrames.length - 1];
+						currentFrames.pop();
+					}
+					nextFrames = [incoming].concat(currentFrames);
+					solutionReplacementTrace[j] = removed;
+					solutionReplacementType[j] = 'fault';
+				}
+
+				for (i = 0; i < row - 1; i++) {
+					solutionPages[i][j] = (i < nextFrames.length) ? nextFrames[i] : "--";
+				}
+				solutionIndex++;
+			}
+
+			var $solution = $("<table border='2'></table>");
+			$solution.addClass('table solution-table');
+			var $solBody = $("<tbody></tbody>");
+			for (i = 0; i < row - 1; i++) {
+				var $row2 = $("<tr></tr>");
+				$row2.append($("<td class='row-label'></td>").text(""));
+				for (j = 0; j < col; j++) {
+					var cellValue = solutionPages[i][j];
+					if (!cellValue || cellValue === "--") cellValue = "";
+					var $cell = $("<td></td>").text(cellValue);
+					if (solutionReplacementType[j] === 'fault' && i === 0 && cellValue !== "") {
+						$cell.addClass('replacement-highlight');
+						$cell.html("<span class='replacement-number'>" + cellValue + "</span>");
+					}
+					$row2.append($cell);
+				}
+				$solBody.append($row2);
+			}
+			$solution.append($solBody);
+			$solution.appendTo($mainTablePanel);
+
+			var $replacementTable = $("<table border='2'></table>");
+			$replacementTable.addClass('table replaced-table');
+			var $replacementBody = $("<tbody></tbody>");
+			var $replacementRow = $("<tr></tr>");
+			$replacementRow.append($("<td class='row-label'></td>").text("Replaced #"));
+			for (j = 0; j < col; j++) {
+				var val = solutionReplacementTrace[j] || "";
+				var $replacementCell = $("<td></td>");
+				if (solutionReplacementType[j] === 'fault' && val) {
+					$replacementCell.addClass('replacement-fault');
+					$replacementCell.html("<span class='replacement-number'>" + val + "</span>");
+				} else if (solutionReplacementType[j] === 'hit' && val) {
+					$replacementCell.addClass('replacement-hit');
+					$replacementCell.html("<span class='replacement-number'>" + val + "</span>");
+				} else {
+					$replacementCell.text(val);
+				}
+				$replacementRow.append($replacementCell);
+			}
+			$replacementBody.append($replacementRow);
+			$replacementTable.append($replacementBody);
+			$replacementTable.appendTo($mainTablePanel);
+
+			var $summary = $("<table border='2'></table>");
+			$summary.addClass('table summary-table');
+			$summary.css({
+				'max-width': '520px',
+				'margin': '20px auto',
+				'text-align': 'center'
+			});
+			var $summaryBody = $("<tbody></tbody>");
+			var total = pf + ph;
+			var hitRatio = total > 0 ? (ph / total).toFixed(2) : "0.00";
+			var faultRatio = total > 0 ? (pf / total).toFixed(2) : "0.00";
+			$summaryBody.append($("<tr><td style='color:red;font-weight:bold;'>Faults</td><td style='color:red;font-weight:bold;'>" + pf + "</td></tr>"));
+			$summaryBody.append($("<tr><td style='color:red;font-weight:bold;'>Fault Ratio</td><td style='color:red;font-weight:bold;'>" + faultRatio + "</td></tr>"));
+			$summaryBody.append($("<tr><td style='color:#16a34a;font-weight:bold;text-shadow:0 0 8px #16a34a;'>Hits</td><td style='color:#16a34a;font-weight:bold;text-shadow:0 0 8px #16a34a;'>" + ph + "</td></tr>"));
+			$summaryBody.append($("<tr><td style='color:#16a34a;font-weight:bold;text-shadow:0 0 8px #16a34a;'>Hit Ratio</td><td style='color:#16a34a;font-weight:bold;text-shadow:0 0 8px #16a34a;'>" + hitRatio + "</td></tr>"));
+			$summary.append($summaryBody);
+			var $summaryPanel = $("<div class='results-summary-panel'></div>");
+			$summaryPanel.append($summary);
+			var $shortcutPanel = $("<div class='shortcut-panel'></div>");
+            var $shortcutButton = $("<button type='button' class='shortcut-button'>Convert to LRU</button>");
+            $shortcutButton.on('click', function () {
+                redirectToLRU();
+            });
+            $shortcutPanel.append($shortcutButton);
+            $summaryPanel.append($shortcutPanel);
+            $resultsLayout.append($summaryPanel);
+
+            setTimeout(function () {
+                var resultsSection = document.querySelector(".simulator-results");
+                if (resultsSection) {
+                    resultsSection.scrollIntoView({ behavior: "smooth", block: "center" });
+                } else {
+                    var resultsContainer = document.querySelector(".simulator-card");
+                    if (resultsContainer) {
+                        resultsContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                }
+            }, 50);
+
+            console.log(m);
+        }
+
+        function getSimulatorInputs() {
+            var framesValue = document.getElementById("frames").value.trim();
+            var rsValue = document.getElementById("rs").value.trim();
+            return {
+                frames: framesValue,
+                rs: rsValue,
+                valid: framesValue !== "" && rsValue !== ""
+            };
+        }
+
+        function redirectToLRU() {
+            var inputs = getSimulatorInputs();
+            var target = 'lru_simulator.html';
+            if (inputs.valid) {
+                target += '?frames=' + encodeURIComponent(inputs.frames) + '&rs=' + encodeURIComponent(inputs.rs);
+            }
+            window.location.href = target;
+        }
+
+        function applyQueryAndRun() {
+            var params = new URLSearchParams(window.location.search);
+            var qFrames = params.get('frames');
+            var qRs = params.get('rs');
+            if (qFrames && qRs) {
+                document.getElementById('frames').value = qFrames;
+                document.getElementById('rs').value = qRs;
+                fifo();
+            }
+        }
+
+        function resetSimulator() {
+            document.getElementById('frames').value = '';
+            document.getElementById('rs').value = '';
+            document.getElementById('resetbtn').style.display = 'none';
+            var strip = document.getElementById('reference-strip');
+            if (strip) strip.innerHTML = '';
+            var results = document.getElementById('div');
+            if (results) results.innerHTML = '';
+        }
+
+        applyQueryAndRun();
+    </script>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+	
+</html>
